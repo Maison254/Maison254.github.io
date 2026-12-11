@@ -1,0 +1,406 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weekly Rota</title>
+<style>
+body[data-theme="light"]{--bg:#eceef0;--card:#f8f9fa;--ink:#2c3138;--mut:#7a828c;--line:#dadde2;--head:#e6e9ed;--row:#eff1f3;--chip:#e9ecef;--tint:rgba(60,70,90,.06);--warn:#b86a6a}
+body[data-theme="dark"]{--bg:#16171a;--card:#1f2125;--ink:#e4e6ea;--mut:#9096a0;--line:#34373d;--head:#2a2d33;--row:#25282d;--chip:#2c2f35;--tint:rgba(255,255,255,.06);--warn:#d69090}
+:root{--cAM:#d7ebd8;--tAM:#2f4a33;--cMID:#f4ebc3;--tMID:#5a4a14;--cPM:#f6dcc8;--tPM:#6a3f22;--cOFF:#d8e4f3;--tOFF:#34506f;--cLEAVE:#e4dcf2;--tLEAVE:#4a3d6b}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);padding:clamp(6px,1.5vw,14px);font-size:clamp(11px,2.7vw,14px);min-height:100vh;max-width:1100px;margin-inline:auto}
+button,select,input,textarea{font:inherit;padding:5px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;max-width:100%}
+select option{color:#111}
+input,textarea{cursor:text}input.num{width:54px;padding:3px}
+button:hover{border-color:var(--mut)}
+button:disabled,input:disabled,textarea:disabled,select:disabled{opacity:.55;cursor:not-allowed}
+.scroll{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.scroll::-webkit-scrollbar{display:none}
+#banner{display:flex;align-items:center;gap:8px;background:var(--main);color:#fff;border-radius:14px;padding:8px 12px;flex-wrap:wrap}
+.ttl{font-weight:700;font-size:1.12em}
+.tag{font-size:.8em;padding:2px 10px;border-radius:999px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4)}
+.sp{flex:1}
+#banner button{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.4);padding:3px 10px}
+#sync{font-size:.8em;opacity:.95;white-space:nowrap}
+#dates{font-weight:700;margin:10px 2px 0;font-size:1.05em}
+#meta{color:var(--mut);font-size:.85em;margin:2px 2px 10px}
+.wk{flex:none;display:flex;align-items:center;gap:6px;border-radius:999px;padding:5px 12px;background:var(--card);border:1px solid var(--line);white-space:nowrap}
+.wk.on{border-color:var(--main);box-shadow:inset 0 0 0 1px var(--main);font-weight:700}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.tabs{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px;margin:10px 0}
+.tabs button{flex:1 0 auto;border:0;border-radius:999px;background:none;color:var(--mut);padding:6px 14px;font-weight:600;white-space:nowrap}
+.tabs button.on{background:var(--main);color:#fff}
+.view{display:none}.view.act{display:block}
+.frow{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.frow input{width:112px;flex:none;border-radius:999px;padding:6px 12px}
+.dep{flex:none;border-radius:999px;padding:5px 11px;white-space:nowrap}
+.dep.on{background:var(--main);color:#fff;border-color:var(--main)}
+.tools{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 8px;align-items:center;font-size:.92em}
+.tools button,.tools select{padding:3px 9px;color:var(--mut)}
+body.ro .etools,body.ro .editonly{display:none!important}
+#t{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed;background:var(--card);border:1px solid var(--line);border-radius:12px}
+#t th{position:sticky;top:0;z-index:3;background:var(--card);padding:5px 2px;font-weight:600;border-bottom:1px solid var(--line)}
+#t th small{display:block;font-weight:400;color:var(--mut);font-size:.78em}
+#t th:first-child,#t td.n{width:21%}
+td.n{padding:2px 6px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+td.c{padding:2px 2px;text-align:center}
+td.secl{padding:9px 6px 3px;color:var(--mut);font-size:.78em;font-weight:700;letter-spacing:.06em;white-space:nowrap;overflow:visible}
+.cnt{font-weight:500;margin-left:3px}
+.tcol{background:var(--tint)}
+#t th.tcol{background:linear-gradient(var(--tint),var(--tint)),var(--card)}
+#t td.tcol,#t th.tcol{border-left:2px solid var(--main);border-right:2px solid var(--main)}
+#t th.tcol{border-top:2px solid var(--main);border-top-left-radius:8px;border-top-right-radius:8px}
+#t tfoot td.tcol{border-bottom:2px solid var(--main)}
+.pill{display:block;position:relative;border-radius:999px;padding:4px 0;font-weight:600;font-size:.92em;cursor:pointer;user-select:none;-webkit-user-select:none}
+.pill.AM{background:var(--cAM);color:var(--tAM)}.pill.MID{background:var(--cMID);color:var(--tMID)}.pill.PM{background:var(--cPM);color:var(--tPM)}.pill.OFF{background:var(--cOFF);color:var(--tOFF)}.pill.LEAVE{background:var(--cLEAVE);color:var(--tLEAVE)}
+.pill.ab{background:repeating-linear-gradient(45deg,#f1cccc,#f1cccc 5px,#f8dede 5px,#f8dede 10px);color:#7b3b3b;text-decoration:line-through}
+.pill.warn{box-shadow:inset 0 0 0 2px var(--warn)}
+.pill.pick{outline:2px solid var(--main);outline-offset:1px}
+.pill.cn::after{content:"";position:absolute;top:4px;right:9px;width:5px;height:5px;border-radius:50%;background:var(--main)}
+td.dragover .pill{outline:2px dashed var(--main)}
+.mode-paint #t td.c{touch-action:none}
+tr.hl td.n{text-decoration:underline}
+#t tfoot td{padding:4px 2px;text-align:center;color:var(--mut);font-weight:600;border-top:1px solid var(--line)}
+#t tfoot td:first-child{text-align:left;padding-left:6px}
+#t tfoot tr+tr td{border-top:0}
+.low{color:var(--warn)!important}
+.legend{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px;font-size:.82em}.legend span{padding:3px 10px;border-radius:999px;font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);padding:10px 12px;border-radius:12px;margin-top:10px}
+.card h3{margin:0 0 6px;font-size:1.05em}.card h4{margin:10px 0 4px;color:var(--mut);font-size:.82em;letter-spacing:.06em;text-transform:uppercase}
+.wrap{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:2px;overflow-x:auto}
+table.free{width:100%;border-collapse:separate;border-spacing:2px}
+.card td,.card th{padding:5px 6px;text-align:center}.card td:first-child,.card th:first-child{text-align:left}
+.card th{background:var(--head);border-radius:6px;font-weight:600}
+.card tr:nth-child(even) td{background:var(--row)}
+.pos{color:#6f9a7b;font-weight:600}.neg{color:var(--warn);font-weight:600}
+.chip{display:inline-block;padding:1px 9px;border-radius:999px;color:#fff;font-weight:600;font-size:.85em;margin:1px;border:0}
+.t-ABS{background:#b86a6a}.t-SICK{background:#8a7bb0}.t-LEAVE{background:#6f8fb5}.t-LATE{background:#c49a5a}.t-PERM{background:#7fa58a}
+.nm{display:inline-block;padding:2px 10px;border-radius:999px;margin:2px;background:var(--chip)}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.bar{height:6px;border-radius:3px;background:var(--main);display:inline-block;vertical-align:middle;opacity:.8}.bar.b2{opacity:.35}
+.kpi{display:flex;gap:6px;flex-wrap:wrap}.kpi div{flex:1;min-width:70px;border-radius:12px;padding:8px;text-align:center;font-weight:600}.kpi b{display:block;font-size:1.6em}
+.issue{padding:5px 0;border-bottom:1px solid var(--line)}
+dialog{position:fixed;inset:0;margin:auto;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:16px;max-width:92vw;width:360px}
+dialog:not([open]){display:none}dialog::backdrop{background:#0005}
+dialog .types{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+dialog .types button.sel{outline:2px solid var(--ink);outline-offset:1px}
+dialog input{width:100%;margin-top:6px}
+.cand{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--main);color:#fff;padding:8px 14px;border-radius:999px;display:none;font-size:13px;font-weight:600;text-align:center;z-index:99;pointer-events:none;max-width:92vw}
+#toast.show{display:block}
+</style></head><body data-theme="light">
+<div id="banner"><span class="ttl">Weekly Rota</span><span class="tag" id="tag"></span><span class="sp"></span><span id="sync"></span><button id="edit"></button><button id="dark" title="Light / dark">◐</button></div>
+<div id="dates"></div>
+<div id="meta"></div>
+<div id="weekbar" class="scroll"></div>
+<div id="tabs" class="scroll tabs"><button data-v="rota" class="on">Rota</button><button data-v="today">Today</button><button data-v="ins" id="tabIns">Insights</button><button data-v="abs">Absences</button><button data-v="arch">Archive</button></div>
+
+<div id="v-rota" class="view act">
+<div class="frow"><input id="q" placeholder="Search name"><div id="depts" class="scroll"></div></div>
+<div class="tools etools">
+<select id="mode"><option value="cycle">Tap to change shift</option><option value="paint">Paint</option><option value="swap">Swap</option><option value="abs">Mark absence</option><option value="suggest">Find cover</option><option value="note">Cell note</option></select>
+<span id="brushes" style="display:none"></span>
+<button id="undo" title="Undo">↶</button><button id="redo" title="Redo">↷</button><button id="lock">Lock</button><button id="copyNext" title="Copy this week to next week">Copy → next week</button>
+</div>
+<table id="t"></table>
+<div class="legend"><span class="pill AM" style="display:inline-block;padding:3px 10px">AM 7:30am–4:30pm</span><span class="pill MID" style="display:inline-block;padding:3px 10px">MID 12:00–9:00pm</span><span class="pill PM" style="display:inline-block;padding:3px 10px">PM 1:00–10:00pm</span><span class="pill OFF" style="display:inline-block;padding:3px 10px">OFF</span><span class="pill LEAVE" style="display:inline-block;padding:3px 10px">LEAVE</span><span class="pill ab" style="display:inline-block;padding:3px 10px">Absent</span></div>
+<div class="card" id="info">Tap a name to see that person's week. Tap a shift to see its details. To make changes, tap the Edit button at the top and enter the PIN.</div>
+</div>
+
+<div id="v-today" class="view">
+<div class="row" style="margin-bottom:6px"><b>Date</b><input type="date" id="tdate" style="width:auto"><button id="tnow">Today</button></div>
+<div class="card" id="nowCard"></div>
+<div class="card" id="brief"></div>
+</div>
+
+<div id="v-ins" class="view">
+<div class="card"><h3>Rule checker</h3><div id="rules"></div></div>
+<div class="card"><h3>Coverage targets</h3><small>Minimum people needed per section and shift. Absent staff don't count.</small><div class="wrap"><table class="free" id="tgt"></table></div><div id="gaps" style="margin-top:6px"></div></div>
+<div class="card"><div class="row"><h3 style="margin:0">Fairness and hours</h3><select id="scope"><option value="week">This week</option><option value="month">This month</option><option value="all">All saved weeks</option></select></div>
+<h4>Fairness meter</h4><div class="wrap"><table class="free" id="fair"></table></div>
+<h4>Hours and labour cost</h4>
+<div class="row">Paid hours per shift: <input class="num" type="number" id="paid" min="1" max="12" step=".5"> <label><input type="checkbox" id="unpaidAbs"> No pay for no-notice absences</label></div>
+<small>Leave days are not counted as worked hours.</small>
+<div class="row" id="rates" style="margin:6px 0"></div>
+<div class="wrap"><table class="free" id="hrs"></table></div></div>
+</div>
+
+<div id="v-abs" class="view">
+<div class="row" style="margin-bottom:6px"><b>Month</b><input type="month" id="mon" style="width:auto"></div>
+<div class="card"><h3>Monthly absence summary</h3><div class="wrap"><table class="free" id="sum"></table></div></div>
+<div class="card"><h3>Detailed log</h3><div class="wrap"><table class="free" id="log"></table></div></div>
+<div class="card"><h3>Swaps and cover log</h3><div class="wrap"><table class="free" id="swaps"></table></div></div>
+</div>
+
+<div id="v-arch" class="view">
+<div class="card"><h3>Saved weeks</h3><div class="wrap"><table class="free" id="weeks"></table></div></div>
+<div class="card"><h3>Compare two weeks</h3>
+<div class="row">A <select id="cA"></select> B <select id="cB"></select><button id="cmp">Compare</button></div><div id="cmpOut"></div></div>
+<div class="card" id="histCard"><h3>Change history</h3><div class="row"><button id="histBtn">Load recent saves</button></div><div id="histOut" style="margin-top:6px"></div></div>
+<div class="card"><h3>Backup</h3><div class="row"><button id="exp">Export all data</button><button id="imp" class="editonly">Import backup</button><button id="wipe" class="editonly">Erase everything</button><input type="file" id="file" accept=".json" hidden></div>
+<small id="bkNote">Data lives in this browser only. Export a backup now and then (especially before month end).</small></div>
+</div>
+
+<dialog id="dlg"><b id="dtitle"></b><div class="types" id="dtypes"></div>
+<div class="row">Until (optional): <input type="date" id="duntil" style="width:auto"></div>
+<textarea id="dnote" rows="2" style="width:100%;margin-top:6px" placeholder="Note (optional) e.g. called in sick"></textarea>
+<div class="row" style="margin-top:8px"><button id="dsave" style="background:var(--main);color:#fff">Save</button><button id="dcover">Find cover</button><button id="ddel">Remove</button><button id="dcancel">Cancel</button></div></dialog>
+<dialog id="cdlg"><b id="ctitle"></b><label class="row"><input type="checkbox" id="cany" style="width:auto"> include other sections</label><div id="clist"></div><div class="row" style="margin-top:8px"><button id="ccancel">Close</button></div></dialog>
+<dialog id="pdlg"><b>Unlock editing</b><p style="margin:6px 0"><small>Enter your name and the editing PIN from the manager. Without it you can view the rota but not change it.</small></p>
+<input id="pname" placeholder="Your name"><input id="ppin" type="password" inputmode="numeric" placeholder="PIN">
+<div class="row" style="margin-top:8px"><button id="pok" style="background:var(--main);color:#fff">Unlock</button><button id="pcancel">Cancel</button></div><small id="perr" class="neg"></small></dialog>
+<div id="toast"></div>
+
+<script>
+/* ===== SETUP: paste your Google Apps Script web app URL between the quotes (ends with /exec). Leave empty to use this device only. ===== */
+const API_URL="https://script.google.com/macros/s/AKfycbzLPkbptXuAPwja9gLSGDfLgV3AY3bLAq6F-nbkx57qZyXb_ti3acQhOVGF1-_qDmE1Tw/exec";
+/* =========================================================================================================================== */
+const SYNC=/^https:\/\/script\.google\.com\//.test(API_URL);
+let EDIT=!SYNC,PIN=localStorage.getItem("rotaPin")||"",NAME=localStorage.getItem("rotaName")||"";
+let remoteVersion=0,dirty=false,pushing=false,pushAgain=false,pushTimer=null;
+document.querySelectorAll("dialog").forEach(d=>{if(typeof d.showModal!="function"){d.showModal=()=>d.setAttribute("open","");d.close=()=>d.removeAttribute("open")}});
+document.body.dataset.theme=localStorage.getItem("rotaTheme")==="dark"?"dark":"light";
+const D=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],H={AM:"7:30am–4:30pm",MID:"12:00–9:00pm",PM:"1:00–10:00pm",OFF:"Day off",LEAVE:"On leave"},ORDER=["AM","MID","PM","OFF","LEAVE"];
+const NW=s=>s=="OFF"||s=="LEAVE";
+const SH={AM:[7.5,16.5],MID:[12,21],PM:[13,22]};
+const TYPES={ABS:"Absent (no notice)",SICK:"Sick",LATE:"Late",PERM:"Permission"};
+const tn=t=>TYPES[t]||(t=="LEAVE"?"Leave":t);
+const ROLES=[["SERVICE",["Lucy","Sarah","Mark","Mercy","Pauline","Annette","Maureen","Mitchelle","Carolyn","Teryl","Lillian"]],["HOSTESS",["Natasha","Sharon"]],["CASHIERS",["Barbra","Anne","Patricia"]],["BARISTAS",["Cynthia","Hilda","John","Said"]],["SUPERVISOR",["Byron"]],["MANAGER",["Awab"]]];
+const RC={SERVICE:"#8aa9c7",HOSTESS:"#d4a5b5",CASHIERS:"#c9b27a",BARISTAS:"#a58f7a",SUPERVISOR:"#8fb39a",MANAGER:"#9b92c2"};
+const NAMES=ROLES.flatMap(r=>r[1]);const roleOf=n=>ROLES.find(r=>r[1].includes(n))[0];
+const ORIG={Lucy:"AM OFF PM MID PM PM AM",Sarah:"AM OFF PM AM MID AM PM",Mark:"AM OFF PM AM MID AM PM",Mercy:"AM OFF PM AM MID AM PM",Pauline:"PM AM OFF PM AM PM MID",Annette:"PM AM OFF PM AM MID PM",Maureen:"PM AM OFF PM AM MID PM",Mitchelle:"PM AM OFF PM AM AM MID",Carolyn:"OFF PM AM AM PM MID AM",Teryl:"OFF PM AM MID PM PM AM",Lillian:"OFF PM AM MID PM PM AM",Natasha:"OFF PM MID AM AM PM AM",Sharon:"MID AM OFF PM PM AM PM",Barbra:"AM OFF AM AM AM AM AM",Anne:"PM PM PM OFF PM PM PM",Patricia:"MID AM OFF PM MID MID MID",Cynthia:"OFF PM MID AM AM AM AM",Hilda:"PM MID AM OFF PM PM PM",John:"MID AM OFF PM PM PM PM",Said:"AM OFF PM MID AM AM AM",Byron:"PM OFF PM AM AM AM AM",Awab:"OFF PM AM PM PM PM PM"};
+const $=id=>document.getElementById(id);
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const pd=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
+const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return iso(d)};
+const mondayOf=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return iso(x)};
+const dayIdx=s=>(pd(s).getDay()+6)%7;
+const fmt=(s,o)=>pd(s).toLocaleDateString("en-GB",o||{day:"numeric",month:"short"});
+const START="2026-12-07",todayISO=iso(new Date());
+const mk=()=>Object.fromEntries(NAMES.map(n=>[n,ORIG[n].split(" ")]));
+const DEF={weeks:{"2026-11-30":mk(),[START]:mk()},abs:{},locked:{},notes:{},cnotes:{},swaps:[],updated:{},paid:8,unpaidAbs:true,rates:{},
+targets:{SERVICE:{AM:2,MID:0,PM:2},HOSTESS:{AM:1,MID:0,PM:1},CASHIERS:{AM:1,MID:0,PM:1},BARISTAS:{AM:1,MID:0,PM:1},SUPERVISOR:{AM:0,MID:0,PM:0},MANAGER:{AM:0,MID:0,PM:0}}};
+let DB=Object.assign({},DEF,JSON.parse(localStorage.getItem("rotaDB")||"{}"));
+const cache=()=>localStorage.setItem("rotaDB",JSON.stringify(DB));
+function save(){cache();if(SYNC&&EDIT)schedulePush()}
+const realMon=mondayOf(new Date());
+function pickCur(){if(DB.weeks[realMon])return realMon;const k=Object.keys(DB.weeks).sort();return k.filter(x=>x<=realMon).pop()||k[0]}
+function ensureWeek(w,quiet){if(DB.weeks[w])return;const k=Object.keys(DB.weeks).sort();const src=k.filter(x=>x<w).pop()||k[0];DB.weeks[w]=JSON.parse(JSON.stringify(DB.weeks[src]));DB.updated[w]=todayISO;save();if(!quiet)toast("New week created (copied from "+rangeLabel(src)+")")}
+if(EDIT)ensureWeek(realMon,true);
+Object.keys(DB.weeks).forEach(w=>{if(!DB.updated[w])DB.updated[w]=todayISO});cache();
+let cur=pickCur(),mode="cycle",brush="AM",sel=null,dept="",pend=null,painting=false;
+const absKey=(n,d)=>n+"|"+d;
+const shiftOn=(n,date)=>{const w=DB.weeks[mondayOf(pd(date))];return w&&w[n]?w[n][dayIdx(date)]:undefined};
+const isAbs=(n,date)=>DB.abs[absKey(n,date)];
+function toast(m){const e=$("toast");e.textContent=m;e.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("show"),2800)}
+const PAL=[{main:"#8a6a72",acc:"#c9a0a8"},{main:"#857458",acc:"#c9b48a"},{main:"#75708f",acc:"#b3a9d6"},{main:"#5f8083",acc:"#9cc4c4"}];
+function themeOf(w){if(w=="2026-11-30")return{main:"#5b6f8a",acc:"#8d9fc4"};if(w=="2026-12-07")return{main:"#628270",acc:"#c9a95b"};
+const k=Math.round((pd(w)-pd("2026-12-14"))/604800000);return PAL[((k%4)+4)%4]}
+const rangeLabel=w=>{const e=addD(w,6);return pd(w).getMonth()==pd(e).getMonth()?`${pd(w).getDate()} – ${fmt(e)}`:`${fmt(w)} – ${fmt(e)}`};
+let U=[],R=[];const snap=()=>JSON.stringify({weeks:DB.weeks,abs:DB.abs,swaps:DB.swaps,cnotes:DB.cnotes});
+const push=()=>{U.push(snap());if(U.length>60)U.shift();R=[];DB.updated[cur]=todayISO};
+$("undo").onclick=()=>{if(!EDIT)return;if(!U.length)return toast("Nothing to undo");R.push(snap());Object.assign(DB,JSON.parse(U.pop()));save();renderAll();toast("Undone")};
+$("redo").onclick=()=>{if(!EDIT)return;if(!R.length)return toast("Nothing to redo");U.push(snap());Object.assign(DB,JSON.parse(R.pop()));save();renderAll();toast("Redone")};
+function checks(w){const out=[],wk=DB.weeks[w],prev=DB.weeks[addD(w,-7)];if(!wk)return out;
+NAMES.forEach(n=>{const off=prev&&prev[n]?7:0,arr=(off?prev[n]:[]).concat(wk[n]);let streak=0;
+for(let i=0;i<arr.length;i++){streak=NW(arr[i])?0:streak+1;if(i<off)continue;const d=i-off;
+if(streak>=7&&!NW(arr[i]))out.push({n,d,msg:`${n}: ${streak} days in a row without a day off (by ${D[d]})`})}
+if(!wk[n].some(NW))out.push({n,d:6,msg:`${n}: no day off this week`})});return out}
+function gaps(w){const out=[],wk=DB.weeks[w];if(!wk)return out;
+ROLES.forEach(([r,ns])=>D.forEach((_,d)=>["AM","MID","PM"].forEach(s=>{const need=(DB.targets[r]||{})[s]||0;if(!need)return;const have=ns.filter(n=>wk[n][d]==s&&!isAbs(n,addD(w,d))).length;if(have<need)out.push({r,d,s,have,need})})));return out}
+/* ---------- sync ---------- */
+function setStatus(t){$("sync").textContent=SYNC?t:""}
+async function api(p){const r=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(p)});return r.json()}
+const busyUI=()=>document.querySelector("dialog[open]")||(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)&&document.activeElement.id!="q");
+function applyRemote(r){DB=Object.assign({},DEF,r.data);remoteVersion=r.version;cache();U=[];R=[];if(!DB.weeks[cur])cur=pickCur();if(EDIT)ensureWeek(realMon,true);renderAll()}
+async function pull(first){if(!SYNC)return;try{const r=await(await fetch(API_URL+(API_URL.includes("?")?"&":"?")+"t="+Date.now())).json();if(!r.ok)throw 0;
+if(dirty||pushing){return}
+if(r.data){if((first||r.version!==remoteVersion)&&!busyUI()){applyRemote(r);setStatus(EDIT?"Live · editing":"Live")}else if(!first&&r.version===remoteVersion)setStatus(EDIT?"Live · editing":"Live")}
+else{remoteVersion=r.version;setStatus(EDIT?"Live · editing":"Live · empty")}
+}catch(e){setStatus("Offline")}}
+function schedulePush(){dirty=true;setStatus("Saving…");clearTimeout(pushTimer);pushTimer=setTimeout(pushNow,1200)}
+async function pushNow(){if(!SYNC||!EDIT)return;if(pushing){pushAgain=true;return}pushing=true;
+try{const r=await api({action:"save",pin:PIN,editor:NAME,baseVersion:remoteVersion,data:DB});
+if(r.ok){remoteVersion=r.version;dirty=pushAgain;setStatus("Saved ✓")}
+else if(r.conflict){DB=Object.assign({},DEF,r.data);remoteVersion=r.version;dirty=false;pushAgain=false;cache();U=[];R=[];if(!DB.weeks[cur])cur=pickCur();renderAll();setStatus("Live · editing");toast("Someone else saved first – the latest rota was loaded. Please repeat your last change.")}
+else if(r.error=="pin"){EDIT=false;PIN="";localStorage.removeItem("rotaPin");dirty=false;applyMode();renderAll();toast("PIN not accepted – editing turned off")}
+else throw 0}catch(e){setStatus("Offline – retrying");dirty=true;setTimeout(()=>{if(!pushing)pushNow()},8000)}
+pushing=false;if(pushAgain){pushAgain=false;pushNow()}}
+async function tryUnlock(name,pin,silent){try{const r=await api({action:"verify",pin});if(r.ok){EDIT=true;PIN=pin;NAME=name||NAME||"Editor";localStorage.setItem("rotaPin",PIN);localStorage.setItem("rotaName",NAME);ensureWeek(realMon,true);applyMode();renderAll();setStatus("Live · editing");if(remoteVersion===0)schedulePush();if(!silent)toast("Editing unlocked");return true}
+if(!silent)$("perr").textContent="That PIN isn't correct.";else{localStorage.removeItem("rotaPin");PIN=""}return false}catch(e){if(!silent)$("perr").textContent="Couldn't reach the server. Check your internet.";return false}}
+$("edit").onclick=()=>{if(EDIT){EDIT=false;PIN="";localStorage.removeItem("rotaPin");applyMode();renderAll();toast("Editing locked");return}$("perr").textContent="";$("pname").value=NAME;$("ppin").value="";$("pdlg").showModal()};
+$("pok").onclick=async()=>{const ok=await tryUnlock($("pname").value.trim(),$("ppin").value.trim(),false);if(ok)$("pdlg").close()};
+$("pcancel").onclick=()=>$("pdlg").close();
+$("ppin").addEventListener("keydown",e=>{if(e.key=="Enter")$("pok").click()});
+const EDIT_SEL="#mode,#undo,#redo,#lock,#copyNext,#tgt input,#paid,#unpaidAbs,#rates input,#dn,#log button,#weeks button[data-rm],#imp,#wipe,#brushes button,#weekbar [data-add]";
+function applyRO(){document.querySelectorAll(EDIT_SEL).forEach(e=>e.disabled=!EDIT)}
+function applyMode(){document.body.classList.toggle("ro",!EDIT);$("edit").style.display=SYNC?"":"none";$("sync").style.display=SYNC?"":"none";$("edit").textContent=EDIT?"✏ Editing":"🔒 View only";$("histCard").style.display=SYNC?"":"none";if(SYNC){$("wipe").style.display="none";$("bkNote").textContent="The rota is stored online and shared with everyone. Use Export now and then for your own backup."}applyRO()}
+/* ---------- header ---------- */
+function applyTheme(){const t=themeOf(cur);document.body.style.setProperty("--main",t.main);document.body.style.setProperty("--acc",t.acc)}
+function renderTop(){applyTheme();const s=cur,wk=DB.weeks[s];
+$("tag").textContent=s==realMon?"This week":(s>realMon?"Upcoming":"Past");
+$("dates").textContent=`${fmt(s,{day:"numeric",month:"long"})} – ${fmt(addD(s,6),{day:"numeric",month:"long",year:"numeric"})}`+(DB.locked[s]?" · locked":"");
+const c={AM:0,MID:0,PM:0,OFF:0,LEAVE:0};NAMES.forEach(n=>wk[n].forEach(x=>c[x]++));
+$("meta").textContent=`${NAMES.length} staff · AM ${c.AM} · MID ${c.MID} · PM ${c.PM} · OFF ${c.OFF} · LEAVE ${c.LEAVE} · Updated ${DB.updated[s]?fmt(DB.updated[s]):"–"}`;
+$("weekbar").innerHTML=Object.keys(DB.weeks).sort().map(w=>`<button class="wk ${w==cur?'on':''}" data-w="${w}"><span class="dot" style="background:${themeOf(w).main}"></span>${rangeLabel(w)}</button>`).join("")+(EDIT?`<button class="wk" data-add="1" title="Add next week">+</button>`:"");
+const n=checks(cur).length+gaps(cur).length;$("tabIns").textContent="Insights"+(n?` (${n})`:"")}
+$("weekbar").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.add){if(!EDIT)return;const last=Object.keys(DB.weeks).sort().pop();cur=addD(last,7);ensureWeek(cur)}else cur=b.dataset.w;pend=null;renderAll()};
+$("depts").innerHTML=[["","All"],...ROLES.map(r=>[r[0],r[0][0]+r[0].slice(1).toLowerCase()])].map(([v,l])=>`<button class="dep ${v==dept?'on':''}" data-d="${v}">${l}</button>`).join("");
+$("depts").onclick=e=>{const b=e.target.closest("button");if(!b)return;dept=b.dataset.d;$("depts").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x.dataset.d==dept));filter()};
+/* ---------- grid ---------- */
+function render(){
+const s=cur,wk=DB.weeks[s];renderTop();
+$("lock").textContent=DB.locked[s]?"Unlock":"Lock";
+document.body.classList.remove("mode-paint");if(mode=="paint"&&EDIT)document.body.classList.add("mode-paint");
+const iss=checks(s),im={};iss.forEach(i=>{(im[i.n+"|"+i.d]=im[i.n+"|"+i.d]||[]).push(i.msg)});
+const dr=EDIT&&(mode=="cycle"||mode=="swap"),tcd=Array.from({length:7},(_,i)=>addD(s,i)).indexOf(todayISO);
+let h="<thead><tr><th></th>"+D.map((d,i)=>`<th class="${i==tcd?'tcol':''}">${d}<small>${fmt(addD(s,i))}</small></th>`).join("")+"</tr></thead><tbody>";
+ROLES.forEach(([role,ns])=>{h+=`<tr class="secr" data-r="${role}"><td class="secl"><span class="dot" style="background:${RC[role]};margin-right:6px"></span>${role}<span class="cnt">· ${ns.length}</span></td>`+D.map((_,i)=>`<td class="${i==tcd?'tcol':''}"></td>`).join("")+"</tr>";
+ns.forEach(n=>{h+=`<tr data-r="${role}" data-n="${n}"><td class="n" data-nm="${n}">${n}</td>`+wk[n].map((sh,d)=>{const ds=addD(s,d),a=isAbs(n,ds),cn=DB.cnotes[absKey(n,ds)],w=im[n+"|"+d];
+const tt=[a?tn(a.t)+(a.note?": "+a.note:""):"",cn?"Note: "+cn:"",w?w.join("; "):""].filter(Boolean).join(" | ");
+return `<td class="c ${d==tcd?'tcol':''}" data-n="${n}" data-d="${d}" data-s="${sh}" ${dr?'draggable="true"':''}><span class="pill ${sh}${a?' ab':''}${w?' warn':''}${cn?' cn':''}${pend&&pend.n==n&&pend.d==d?' pick':''}" ${tt?`title="${tt.replace(/"/g,"'")}"`:''}>${sh}</span></td>`}).join("")+"</tr>"})});
+h+="</tbody><tfoot>"+["AM","MID","PM"].map(sh=>`<tr><td>${sh} on</td>`+D.map((_,d)=>{let c=0;NAMES.forEach(n=>{if(wk[n][d]==sh&&!isAbs(n,addD(s,d)))c++});return `<td class="${d==tcd?'tcol ':''}${c<2&&sh!='MID'?'low':''}">${c}</td>`}).join("")+"</tr>").join("")+"</tfoot>";
+$("t").innerHTML=h;filter()}
+function filter(){const q=$("q").value.toLowerCase();
+$("t").querySelectorAll("tbody tr").forEach(tr=>{const sec=tr.classList.contains("secr");let ok=(!dept||tr.dataset.r==dept);if(!sec&&q&&!tr.dataset.n.toLowerCase().includes(q))ok=false;tr.style.display=ok?"":"none";tr.classList.toggle("hl",!sec&&sel==tr.dataset.n)})}
+$("q").oninput=filter;
+const blocked=()=>{if(DB.locked[cur]){toast("Week is locked – unlock to edit shifts");return true}return false};
+function doSwap(a,b){if(!EDIT||blocked())return;if(a.n==b.n&&a.d==b.d)return;push();const w=DB.weeks[cur],sa=w[a.n][a.d],sb=w[b.n][b.d];w[a.n][a.d]=sb;w[b.n][b.d]=sa;
+DB.swaps.push({date:addD(cur,a.d),txt:`SWAP: ${a.n} ${D[a.d]} ${sa} ⇄ ${b.n} ${D[b.d]} ${sb}`});save();renderAll();toast(`Swapped ${a.n} ⇄ ${b.n}`)}
+$("t").addEventListener("click",e=>{const c=e.target.closest("td");if(!c)return;
+if(c.classList.contains("n")){const n=c.dataset.nm;sel=n;showInfo(n);filter();return}
+if(!c.classList.contains("c"))return;const n=c.dataset.n,d=+c.dataset.d,ds=addD(cur,d);
+if(!EDIT){const a=isAbs(n,ds),cn=DB.cnotes[absKey(n,ds)];toast(`${n} · ${D[d]} ${fmt(ds)}: ${DB.weeks[cur][n][d]} (${H[DB.weeks[cur][n][d]]})`+(a?` – ${tn(a.t)}${a.note?": "+a.note:""}`:"")+(cn?` – Note: ${cn}`:""));return}
+if(mode=="paint")return;
+if(mode=="cycle"){if(blocked())return;push();const nx=ORDER[(ORDER.indexOf(DB.weeks[cur][n][d])+1)%ORDER.length];DB.weeks[cur][n][d]=nx;save();renderAll();toast(`${n} · ${D[d]} → ${nx} (${H[nx]})`)}
+else if(mode=="abs"){if(NW(DB.weeks[cur][n][d])){toast("That day is "+DB.weeks[cur][n][d]+" – pick a working shift to mark absent");return}openDlg(n,ds)}
+else if(mode=="swap"){if(!pend){pend={n,d};render();toast("Now tap the shift to swap with")}else{const a=pend;pend=null;doSwap(a,{n,d})}}
+else if(mode=="suggest")openCover(n,ds);
+else if(mode=="note"){const v=prompt(`Note for ${n} on ${D[d]} ${fmt(ds)} (leave empty to clear):`,DB.cnotes[absKey(n,ds)]||"");if(v===null)return;push();if(v.trim())DB.cnotes[absKey(n,ds)]=v.trim();else delete DB.cnotes[absKey(n,ds)];save();renderAll()}});
+function paintCell(c){if(!c||!c.classList||!c.classList.contains("c")||DB.locked[cur])return;const{n,d}=c.dataset;if(DB.weeks[cur][n][d]==brush)return;DB.weeks[cur][n][+d]=brush;c.dataset.s=brush;const p=c.firstChild;p.className=p.className.replace(/\b(AM|MID|PM|OFF|LEAVE)\b/,brush);p.textContent=brush}
+$("t").addEventListener("pointerdown",e=>{if(!EDIT||mode!="paint")return;const c=e.target.closest("td.c");if(!c)return;if(blocked())return;push();painting=true;paintCell(c)});
+$("t").addEventListener("pointermove",e=>{if(!painting)return;const el=document.elementFromPoint(e.clientX,e.clientY);paintCell(el&&el.closest?el.closest("td.c"):null)});
+window.addEventListener("pointerup",()=>{if(painting){painting=false;save();renderAll()}});
+function drawBrushes(){$("brushes").style.display=mode=="paint"?"inline":"none";$("brushes").innerHTML=ORDER.map(o=>`<button class="pill ${o}" data-b="${o}" style="display:inline-block;padding:3px 10px;${o==brush?'outline:2px solid var(--ink)':''}">${o}</button>`).join(" ")}
+$("brushes").onclick=e=>{const b=e.target.closest("button");if(b){brush=b.dataset.b;drawBrushes()}};
+$("mode").onchange=()=>{mode=$("mode").value;pend=null;drawBrushes();render();toast({cycle:"Tap a shift to change it, or drag one onto another to swap.",paint:"Pick a shift, then tap or drag across cells.",swap:"Tap two shifts to swap them.",abs:"Tap a working shift to record an absence.",suggest:"Tap a shift to find cover from people who are off.",note:"Tap a shift to add a note."}[mode])};
+let dragSrc=null;
+$("t").addEventListener("dragstart",e=>{if(!EDIT)return;const c=e.target.closest("td.c");if(!c)return;dragSrc={n:c.dataset.n,d:+c.dataset.d};e.dataTransfer.setData("text/plain","x")});
+$("t").addEventListener("dragover",e=>{if(!EDIT)return;const c=e.target.closest("td.c");if(c){e.preventDefault();$("t").querySelectorAll(".dragover").forEach(x=>x.classList.remove("dragover"));c.classList.add("dragover")}});
+$("t").addEventListener("drop",e=>{if(!EDIT)return;const c=e.target.closest("td.c");if(!c||!dragSrc)return;e.preventDefault();const a=dragSrc;dragSrc=null;doSwap(a,{n:c.dataset.n,d:+c.dataset.d})});
+$("t").addEventListener("dragend",()=>$("t").querySelectorAll(".dragover").forEach(x=>x.classList.remove("dragover")));
+function showInfo(n){const w=DB.weeks[cur][n],wkd=w.filter(s=>!NW(s)).length;
+const ab=w.map((_,i)=>isAbs(n,addD(cur,i))?`${D[i]}: ${tn(isAbs(n,addD(cur,i)).t)}`:null).filter(Boolean);
+$("info").innerHTML=`<b>${n}</b> (${roleOf(n)}) — ${wkd} working days, ${7-wkd} off or on leave<br>`+w.map((s,i)=>`${D[i]} ${s}`).join(" · ")+(ab.length?`<br>Absences: ${ab.join(", ")}`:"")}
+$("lock").onclick=()=>{if(!EDIT)return;DB.locked[cur]=!DB.locked[cur];save();renderAll();toast(DB.locked[cur]?"Week locked":"Week unlocked")};
+$("copyNext").onclick=()=>{if(!EDIT)return;const t=addD(cur,7);if(DB.weeks[t]&&!confirm("Next week already exists. Overwrite its shifts with this week's?"))return;push();DB.weeks[t]=JSON.parse(JSON.stringify(DB.weeks[cur]));DB.updated[t]=todayISO;save();toast("Copied to "+rangeLabel(t));renderAll()};
+$("dark").onclick=()=>{const t=document.body.dataset.theme=="light"?"dark":"light";document.body.dataset.theme=t;localStorage.setItem("rotaTheme",t)};
+function dl(name,txt,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;a.click()}
+/* ---------- absence dialog ---------- */
+let dCtx=null,dType="ABS";
+function openDlg(n,ds){dCtx={n,ds};const a=isAbs(n,ds);dType=a&&TYPES[a.t]?a.t:"ABS";
+$("dtitle").textContent=`${n} · ${fmt(ds,{weekday:"long",day:"numeric",month:"short"})} (${shiftOn(n,ds)})`;
+$("dnote").value=a?a.note:"";$("duntil").value="";$("duntil").min=ds;$("ddel").style.display=a?"":"none";drawTypes();$("dlg").showModal()}
+function drawTypes(){$("dtypes").innerHTML=Object.entries(TYPES).map(([k,v])=>`<button class="chip t-${k} ${k==dType?'sel':''}" data-k="${k}">${v}</button>`).join("")}
+$("dtypes").onclick=e=>{if(e.target.dataset.k){dType=e.target.dataset.k;drawTypes()}};
+$("dsave").onclick=()=>{push();const end=$("duntil").value&&$("duntil").value>dCtx.ds?$("duntil").value:dCtx.ds;let c=0;
+for(let d=dCtx.ds;d<=end;d=addD(d,1)){const sh=shiftOn(dCtx.n,d);if(sh===undefined||NW(sh))continue;DB.abs[absKey(dCtx.n,d)]={t:dType,note:$("dnote").value.trim(),sh};c++}
+save();$("dlg").close();renderAll();toast(`Recorded ${c} day${c==1?"":"s"}`)};
+$("ddel").onclick=()=>{push();delete DB.abs[absKey(dCtx.n,dCtx.ds)];save();$("dlg").close();renderAll()};
+$("dcancel").onclick=()=>$("dlg").close();
+$("dcover").onclick=()=>{$("dlg").close();openCover(dCtx.n,dCtx.ds)};
+/* ---------- cover ---------- */
+let cCtx=null;
+function candidates(n,date,any){const sh=shiftOn(n,date);if(!sh||NW(sh))return null;const w=mondayOf(pd(date)),d=dayIdx(date),wk=DB.weeks[w];
+return NAMES.filter(p=>p!=n&&(any||roleOf(p)==roleOf(n))&&wk[p][d]=="OFF"&&!isAbs(p,date)).map(p=>{let warn=[];const days=wk[p].filter(x=>!NW(x)).length;if(days>=6)warn.push(`already ${days} days this week`);return{p,days,warn,sh}}).sort((a,b)=>a.warn.length-b.warn.length||a.days-b.days)}
+function openCover(n,date){cCtx={n,date};drawCover();$("cdlg").showModal()}
+function drawCover(){const{n,date}=cCtx,c=candidates(n,date,$("cany").checked);
+$("ctitle").textContent=`Cover for ${n} · ${fmt(date,{weekday:"long",day:"numeric",month:"short"})}`;
+if(!c){$("clist").innerHTML="<p>That person isn't working a shift that day.</p>";return}
+$("clist").innerHTML=c.length?`<p>Staff who are off and free (${c[0].sh} shift):</p>`+c.map(x=>`<div class="cand"><div><b>${x.p}</b> <small>${roleOf(x.p)} · ${x.days} days this wk</small><br><small class="${x.warn.length?'neg':'pos'}">${x.warn.length?x.warn.join(", "):"No conflicts"}</small></div><button data-cv="${x.p}">Assign</button></div>`).join(""):"<p>Nobody available in this group. Try including other sections.</p>"}
+$("cany").onchange=()=>drawCover();
+$("clist").onclick=e=>{const p=e.target.dataset.cv;if(!p||!EDIT)return;const w=mondayOf(pd(cCtx.date)),d=dayIdx(cCtx.date),sh=DB.weeks[w][cCtx.n][d];
+if(DB.locked[w])return toast("That week is locked");push();DB.weeks[w][p][d]=sh;if(!isAbs(cCtx.n,cCtx.date))DB.weeks[w][cCtx.n][d]="OFF";
+DB.cnotes[absKey(p,cCtx.date)]="Covering "+cCtx.n;DB.swaps.push({date:cCtx.date,txt:`COVER: ${p} covers ${cCtx.n} (${sh}) on ${D[d]}`});save();$("cdlg").close();renderAll();toast(`${p} now covers ${cCtx.n}`)};
+$("ccancel").onclick=()=>$("cdlg").close();
+/* ---------- insights ---------- */
+function daysList(scope){const ws=Object.keys(DB.weeks).sort(),mo=addD(cur,3).slice(0,7),out=[];
+(scope=="week"?[cur]:ws).forEach(w=>{if(!DB.weeks[w])return;for(let d=0;d<7;d++){const date=addD(w,d);if(scope=="month"&&date.slice(0,7)!=mo)continue;out.push({w,d,date})}});return out}
+const gapHTML=()=>{const gp=gaps(cur);return gp.length?`<b>${gp.length} gap(s) this week:</b>`+gp.map(g=>`<div class="issue">${D[g.d]} ${fmt(addD(cur,g.d))} · ${g.r} · ${g.s}: ${g.have} of ${g.need} needed</div>`).join(""):"All coverage targets are met this week."};
+function renderIns(){
+const iss=checks(cur);$("rules").innerHTML=(iss.length?iss.map(i=>`<div class="issue">${i.msg}</div>`).join(""):"<div>No 7-day streaks or missing days off.</div>")+`<small>Week shown: ${rangeLabel(cur)}. Checks: 7+ days in a row, or no day off in the week. PM followed by AM is allowed.</small>`;
+$("tgt").innerHTML=`<tr><th>Section</th><th>AM min</th><th>MID min</th><th>PM min</th></tr>`+ROLES.map(([r])=>`<tr><td>${r}</td>`+["AM","MID","PM"].map(s=>`<td><input class="num" type="number" min="0" max="20" data-r="${r}" data-s="${s}" value="${(DB.targets[r]||{})[s]||0}"></td>`).join("")+"</tr>").join("");
+$("gaps").innerHTML=gapHTML();
+const L=daysList($("scope").value),st={};NAMES.forEach(n=>st[n]={AM:0,MID:0,PM:0,OFF:0,LEAVE:0,we:0,abs:0,pay:0});
+L.forEach(({w,d,date})=>NAMES.forEach(n=>{const sh=DB.weeks[w][n]&&DB.weeks[w][n][d];if(!sh)return;const a=isAbs(n,date),x=st[n];x[sh]++;if(!NW(sh)&&d>=5)x.we++;if(a)x.abs++;if(!NW(sh)&&!(a&&a.t=="ABS"&&DB.unpaidAbs))x.pay++}));
+const avg=k=>NAMES.reduce((a,n)=>a+st[n][k],0)/NAMES.length,aPM=avg("PM"),aWE=avg("we"),mx=Math.max(1,...NAMES.map(n=>Math.max(st[n].PM,st[n].we)));
+$("fair").innerHTML=`<tr><th>Name</th><th>AM</th><th>MID</th><th>PM</th><th>Wknd</th><th>Off</th><th>Leave</th><th>Abs</th><th>PM / weekend</th></tr>`+NAMES.map(n=>{const x=st[n],hiPM=x.PM>aPM+1.5,hiWE=x.we>aWE+1;return `<tr><td><b>${n}</b></td><td>${x.AM}</td><td>${x.MID}</td><td class="${hiPM?'neg':''}">${x.PM}${hiPM?" ▲":""}</td><td class="${hiWE?'neg':''}">${x.we}${hiWE?" ▲":""}</td><td>${x.OFF}</td><td>${x.LEAVE||"–"}</td><td>${x.abs||"–"}</td><td style="text-align:left"><span class="bar" style="width:${x.PM/mx*60}px"></span><br><span class="bar b2" style="width:${x.we/mx*60}px"></span></td></tr>`}).join("")+`<tr><td colspan="9"><small>▲ = well above the team average. Dark bar = PM shifts, light bar = weekend shifts.</small></td></tr>`;
+$("paid").value=DB.paid;$("unpaidAbs").checked=DB.unpaidAbs;
+$("rates").innerHTML="Hourly rate (KES): "+ROLES.map(([r])=>`${r}<input class="num" style="width:70px" type="number" min="0" data-rate="${r}" value="${DB.rates[r]||""}" placeholder="0">`).join(" ");
+let G=0,GH=0;const rt={};
+const rows=ROLES.flatMap(([r,ns])=>ns.map(n=>{const hrs=st[n].pay*DB.paid,cost=hrs*(+DB.rates[r]||0);G+=cost;GH+=hrs;rt[r]=rt[r]||{h:0,c:0};rt[r].h+=hrs;rt[r].c+=cost;return `<tr><td><b>${n}</b> <small>${r}</small></td><td>${st[n].pay}</td><td>${hrs}</td><td>${cost?cost.toLocaleString():"–"}</td></tr>`}));
+$("hrs").innerHTML=`<tr><th>Name</th><th>Paid shifts</th><th>Hours</th><th>Cost (KES)</th></tr>`+rows.join("")+ROLES.map(([r])=>`<tr><td><b>${r} total</b></td><td></td><td>${rt[r].h}</td><td>${rt[r].c?rt[r].c.toLocaleString():"–"}</td></tr>`).join("")+`<tr><td><b>All staff</b></td><td></td><td><b>${GH}</b></td><td><b>${G?G.toLocaleString():"–"}</b></td></tr>`}
+$("tgt").addEventListener("input",e=>{if(!EDIT)return;const{r,s}=e.target.dataset;if(!r)return;DB.targets[r][s]=Math.max(0,+e.target.value||0);save();renderTop();render();$("gaps").innerHTML=gapHTML()});
+$("scope").onchange=renderIns;
+$("paid").oninput=e=>{if(!EDIT)return;DB.paid=+e.target.value||0;save();renderIns()};$("unpaidAbs").onchange=e=>{if(!EDIT)return;DB.unpaidAbs=e.target.checked;save();renderIns()};
+$("rates").addEventListener("change",e=>{if(!EDIT)return;const r=e.target.dataset.rate;if(r){DB.rates[r]=+e.target.value||0;save();renderIns()}});
+/* ---------- today ---------- */
+$("tdate").value=todayISO;$("tnow").onclick=()=>{$("tdate").value=todayISO;renderToday()};$("tdate").oninput=renderToday;
+const chips=ns=>ns.length?ns.map(n=>`<span class="nm">${n}</span>`).join(""):"<small>–</small>";
+const hhmm=h=>{const H=Math.floor(h),m=Math.round((h-H)*60);return `${H%12||12}:${String(m).padStart(2,"0")}${H>=12?"pm":"am"}`};
+const kp=(c,v,l)=>`<div style="background:var(--c${c});color:var(--t${c})"><b>${v}</b>${l}</div>`;
+let noteTimer=null;
+function renderToday(){const date=$("tdate").value||todayISO,w=DB.weeks[mondayOf(pd(date))];
+if(!w){$("nowCard").innerHTML="No rota saved for that date yet.";$("brief").innerHTML="";return}
+const d=dayIdx(date),info=NAMES.map(n=>({n,sh:w[n][d],a:isAbs(n,date)}));
+const by=s=>info.filter(x=>x.sh==s&&!x.a).map(x=>x.n),absn=info.filter(x=>x.a&&!NW(x.sh));
+if(date==todayISO){const now=new Date(),t=now.getHours()+now.getMinutes()/60;let on=[],soon=[],done=[],off=[];
+info.forEach(x=>{if(NW(x.sh)||x.a){off.push(x.n+(x.a?" ("+tn(x.a.t)+")":x.sh=="LEAVE"?" (leave)":""));return}const[s,e]=SH[x.sh];if(t>=s&&t<e)on.push(`${x.n} <small>${x.sh} · until ${hhmm(e)}</small>`);else if(t<s)soon.push(`${x.n} <small>${hhmm(s)}</small>`);else done.push(x.n)});
+$("nowCard").innerHTML=`<h3>Working now · ${now.toLocaleTimeString("en-KE",{hour:"2-digit",minute:"2-digit"})}</h3><div class="kpi">${kp("AM",on.length,"on now")}${kp("MID",soon.length,"coming in")}${kp("PM",done.length,"finished")}${kp("OFF",off.length,"off / absent")}</div>
+<p><b>On now:</b> ${on.map(x=>`<span class="nm">${x}</span>`).join("")||"<small>nobody</small>"}</p><p><b>Coming in later:</b> ${soon.map(x=>`<span class="nm">${x}</span>`).join("")||"–"}</p><p><b>Finished:</b> ${chips(done)}</p><p><b>Off / absent:</b> ${off.map(x=>`<span class="nm">${x}</span>`).join("")||"–"}</p>`}
+else $("nowCard").innerHTML=`<h3>${fmt(date,{weekday:"long",day:"numeric",month:"long"})}</h3><small>Live "who's working now" shows when the date is today.</small>`;
+$("brief").innerHTML=`<h3>Daily briefing · ${fmt(date,{weekday:"long",day:"numeric",month:"long"})}</h3><div class="kpi">${kp("AM",by("AM").length,"AM")}${kp("MID",by("MID").length,"MID")}${kp("PM",by("PM").length,"PM")}${kp("OFF",by("OFF").length,"OFF")}${kp("LEAVE",by("LEAVE").length,"LEAVE")}</div>
+<p><b>AM</b> (${H.AM}): ${chips(by("AM"))}</p><p><b>MID</b> (${H.MID}): ${chips(by("MID"))}</p><p><b>PM</b> (${H.PM}): ${chips(by("PM"))}</p>${by("LEAVE").length?`<p><b>On leave:</b> ${chips(by("LEAVE"))}</p>`:""}
+${absn.length?`<p><b>Absent:</b> ${absn.map(x=>`<span class="chip t-${x.a.t}">${x.n} · ${tn(x.a.t)}</span>`).join("")}</p>`:""}
+<b>Notes (specials, reservations, events)</b><textarea id="dn" style="width:100%;margin-top:4px" rows="3" placeholder="${EDIT?"e.g. 40-pax booking at 7pm, special: grilled tilapia":"No notes"}">${(DB.notes[date]||"").replace(/</g,"&lt;")}</textarea>`;
+$("dn").oninput=e=>{if(!EDIT)return;DB.notes[date]=e.target.value;cache();clearTimeout(noteTimer);noteTimer=setTimeout(save,1500)};applyRO()}
+setInterval(()=>{if($("v-today").classList.contains("act")&&document.activeElement.id!="dn"&&!busyUI())renderToday()},60000);
+/* ---------- absences ---------- */
+$("mon").value=todayISO.slice(0,7);
+function absList(m){return Object.entries(DB.abs).map(([k,v])=>{const[n,d]=k.split("|");return{n,d,...v}}).filter(x=>x.d.startsWith(m)).sort((a,b)=>a.d.localeCompare(b.d)||a.n.localeCompare(b.n))}
+function renderAbs(){const m=$("mon").value,L=absList(m),T=Object.keys(TYPES),by={},lv={};L.forEach(x=>{by[x.n]=by[x.n]||{};by[x.n][x.t]=(by[x.n][x.t]||0)+1});
+Object.keys(DB.weeks).forEach(w=>{for(let d=0;d<7;d++){const date=addD(w,d);if(!date.startsWith(m))continue;NAMES.forEach(n=>{if(DB.weeks[w][n][d]=="LEAVE")lv[n]=(lv[n]||0)+1})}});
+const tot=n=>by[n]?Object.values(by[n]).reduce((a,b)=>a+b,0):0,ns=[...new Set([...Object.keys(by),...Object.keys(lv)])].sort((a,b)=>tot(b)-tot(a)||(lv[b]||0)-(lv[a]||0));
+$("sum").innerHTML=`<tr><th>Name</th>${T.map(t=>`<th>${t}</th>`).join("")}<th>Total</th><th>Leave days</th></tr>`+(ns.length?ns.map(n=>`<tr><td><b>${n}</b> <small>${roleOf(n)}</small></td>${T.map(t=>`<td>${(by[n]||{})[t]||"–"}</td>`).join("")}<td><b>${tot(n)||"–"}</b></td><td>${lv[n]||"–"}</td></tr>`).join("")+`<tr><td><b>All staff</b></td>${T.map(t=>`<td><b>${L.filter(x=>x.t==t).length}</b></td>`).join("")}<td><b>${L.length}</b></td><td><b>${Object.values(lv).reduce((a,b)=>a+b,0)}</b></td></tr>`:`<tr><td colspan="${T.length+3}">No absences or leave recorded for this month.</td></tr>`);
+$("log").innerHTML=`<tr><th>Date</th><th>Name</th><th>Shift</th><th>Type</th><th>Note</th><th></th></tr>`+L.map(x=>`<tr><td>${fmt(x.d,{weekday:"short",day:"numeric",month:"short"})}</td><td>${x.n}</td><td>${x.sh||""}</td><td><span class="chip t-${x.t}">${tn(x.t)}</span></td><td style="text-align:left">${x.note||""}</td><td><button data-del="${x.n}|${x.d}">✕</button></td></tr>`).join("");
+const S=DB.swaps.filter(s=>s.date.startsWith(m)).slice().reverse();
+$("swaps").innerHTML=`<tr><th>Date</th><th>What happened</th></tr>`+(S.length?S.map(s=>`<tr><td>${fmt(s.date)}</td><td style="text-align:left">${s.txt}</td></tr>`).join(""):`<tr><td colspan="2">No swaps or cover this month.</td></tr>`);applyRO()}
+$("log").onclick=e=>{const k=e.target.dataset.del;if(EDIT&&k&&confirm("Remove this entry?")){push();delete DB.abs[k];save();renderAll()}};
+$("mon").oninput=renderAbs;
+/* ---------- archive ---------- */
+const absIn=w=>Object.keys(DB.abs).filter(k=>{const d=k.split("|")[1];return d>=w&&d<=addD(w,6)}).length;
+function renderArch(){const ks=Object.keys(DB.weeks).sort().reverse();
+$("weeks").innerHTML=`<tr><th>Week</th><th>Shifts</th><th>Absences</th><th>Warnings</th><th></th></tr>`+ks.map(w=>{const wk=DB.weeks[w],sh=NAMES.reduce((a,n)=>a+wk[n].filter(s=>!NW(s)).length,0);
+return `<tr><td><span class="dot" style="background:${themeOf(w).main}"></span> ${rangeLabel(w)}${DB.locked[w]?" (locked)":""}${w==cur?" ◀":""}</td><td>${sh}</td><td>${absIn(w)}</td><td>${checks(w).length+gaps(w).length}</td><td><button data-go="${w}">Open</button> <button data-rm="${w}">Delete</button></td></tr>`}).join("");
+const opts=ks.map(w=>`<option value="${w}">${rangeLabel(w)}</option>`).join(""),a=$("cA").value,b=$("cB").value;$("cA").innerHTML=opts;$("cB").innerHTML=opts;$("cA").value=a&&DB.weeks[a]?a:(ks[1]||ks[0]);$("cB").value=b&&DB.weeks[b]?b:ks[0];applyRO()}
+$("weeks").onclick=e=>{const g=e.target.dataset.go,r=e.target.dataset.rm;if(g){cur=g;show("rota")}
+if(r&&EDIT){if(Object.keys(DB.weeks).length<2)return toast("Can't delete the only week");if(confirm("Delete this week from the archive?")){delete DB.weeks[r];if(cur==r)cur=Object.keys(DB.weeks).sort().pop();save();renderAll()}}};
+$("cmp").onclick=()=>{const A=$("cA").value,B=$("cB").value,wa=DB.weeks[A],wb=DB.weeks[B];if(!wa||!wb)return;const cnt=(wk,n,s)=>wk[n].filter(x=>x==s).length;let diff=0;
+let h=`<div class="wrap"><table class="free"><tr><th>Name</th>${D.map(d=>`<th>${d}</th>`).join("")}<th>Days A→B</th><th>PM A→B</th><th>AM A→B</th></tr>`;
+NAMES.forEach(n=>{const dw=x=>x[n].filter(s=>!NW(s)).length;h+=`<tr><td><b>${n}</b></td>`+wa[n].map((s,i)=>{const t=wb[n][i];if(s==t)return `<td style="color:var(--mut)">${s}</td>`;diff++;return `<td style="background:var(--cMID);color:var(--tMID);font-weight:700;border-radius:6px">${s}→${t}</td>`}).join("")+`<td>${dw(wa)}→${dw(wb)}</td><td>${cnt(wa,n,"PM")}→${cnt(wb,n,"PM")}</td><td>${cnt(wa,n,"AM")}→${cnt(wb,n,"AM")}</td></tr>`});
+const cov=(wk,w,s,d)=>NAMES.filter(n=>wk[n][d]==s&&!isAbs(n,addD(w,d))).length;
+h+=`</table></div><h4>Daily coverage (A → B)</h4><div class="wrap"><table class="free"><tr><th></th>${D.map(d=>`<th>${d}</th>`).join("")}</tr>`+["AM","MID","PM"].map(s=>`<tr><td>${s} on</td>`+D.map((_,d)=>{const x=cov(wa,A,s,d),y=cov(wb,B,s,d),df=y-x;return `<td>${x}→${y} <span class="${df>0?'pos':df<0?'neg':''}">${df?(df>0?"+":"")+df:""}</span></td>`}).join("")+"</tr>").join("")+"</table></div>";
+$("cmpOut").innerHTML=`<p><b>${diff}</b> shift changes · absences: <b>${absIn(A)}</b> in A vs <b>${absIn(B)}</b> in B · warnings: <b>${checks(A).length}</b> vs <b>${checks(B).length}</b></p>`+h};
+$("histBtn").onclick=async()=>{$("histOut").textContent="Loading…";try{const r=await(await fetch(API_URL+(API_URL.includes("?")?"&":"?")+"action=history&t="+Date.now())).json();if(!r.ok)throw 0;
+$("histOut").innerHTML=r.history.length?`<div class="wrap"><table class="free"><tr><th>When</th><th>Saved by</th><th>Version</th></tr>`+r.history.map(h=>`<tr><td>${new Date(h.time).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</td><td>${h.editor||"–"}</td><td>${h.version}</td></tr>`).join("")+"</table></div>":"No saves yet."}catch(e){$("histOut").textContent="Couldn't load the history."}};
+$("exp").onclick=()=>dl("rota_backup_"+todayISO+".json",JSON.stringify(DB),"application/json");
+$("imp").onclick=()=>{if(EDIT)$("file").click()};
+$("file").onchange=e=>{const f=e.target.files[0];if(!f||!EDIT)return;const r=new FileReader();r.onload=()=>{try{const x=JSON.parse(r.result);if(!x.weeks)throw 0;push();DB=Object.assign({},DEF,x);ensureWeek(realMon,true);cur=pickCur();save();renderAll();toast("Backup restored")}catch(err){toast("Invalid backup file")}};r.readAsText(f)};
+$("wipe").onclick=()=>{if(!EDIT)return;if(confirm("Erase ALL rota data in this browser? Export a backup first!")&&confirm("Really erase everything?")){localStorage.removeItem("rotaDB");location.reload()}};
+/* ---------- nav ---------- */
+const VIEWS=["rota","today","ins","abs","arch"];
+function show(v){document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.v==v));VIEWS.forEach(x=>$("v-"+x).classList.toggle("act",x==v));renderAll()}
+window.show=show;
+$("tabs").onclick=e=>{if(e.target.dataset.v)show(e.target.dataset.v)};
+function renderAll(){render();renderToday();renderIns();renderAbs();renderArch();applyRO()}
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key=="z"){e.preventDefault();$("undo").click()}if((e.ctrlKey||e.metaKey)&&e.key=="y"){e.preventDefault();$("redo").click()}});
+drawBrushes();applyMode();renderAll();
+if(SYNC){setStatus("Connecting…");(async()=>{if(PIN)await tryUnlock(NAME,PIN,true);await pull(true);setInterval(()=>pull(false),20000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)pull(false)})})()}
+</script></body></html>
